@@ -44,9 +44,15 @@ in
     ++ (with pkgs-unstable; [ ])
     ++ (if !isDarwin then [ pkgs.chromium ] else [] );
 
-  home.file = lib.mkIf (!isDarwin) {
-    "Downloads/Pictures".source = config.lib.file.mkOutOfStoreSymlink "/mnt/media/Pictures";
-  };
+  home.file = lib.mkMerge [
+    (lib.mkIf (!isDarwin) {
+      "Downloads/Pictures".source = config.lib.file.mkOutOfStoreSymlink "/mnt/media/Pictures";
+    })
+  ];
+
+  targets.darwin.copyApps.enable = isDarwin;
+  targets.darwin.copyApps.directory = "Applications";
+
 
   programs.librewolf = {
     enable = true;

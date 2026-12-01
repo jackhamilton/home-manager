@@ -67,6 +67,7 @@ in
     };
   };
   programs.direnv-instant.enable = true;
+  programs.direnv-instant.enableFishIntegration = false;
 
   programs.starship = {
     enable = true;

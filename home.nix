@@ -21,6 +21,7 @@ in
   home.packages =
     with pkgs;
     [
+      fish
       eza
       sccache
       bat

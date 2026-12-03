@@ -30,6 +30,7 @@ in
 
     fonts.fontconfig.defaultFonts = {
       monospace = [
+        "Monaspace Argon"
         "RobotoMono Nerd Font Mono"
         "IPAGothic"
       ];

@@ -7,8 +7,16 @@
 }:
 let
   treesitter-languages = [
+    "c"
+    "cpp"
+    "haskell"
+    "javascript"
+    "lua"
+    "nix"
     "rust"
     "swift"
+    "tsx"
+    "typescript"
     "toml"
     "yaml"
     "vim"
@@ -16,7 +24,6 @@ let
     "markdown"
   ];
   selected-treesitter-parsers = lib.getAttrs treesitter-languages pkgs.vimPlugins.nvim-treesitter.parsers;
-  selected-treesitter-queries = lib.getAttrs treesitter-languages pkgs.vimPlugins.nvim-treesitter.queries;
 
   neovim-unwrapped-base =
     if pkgs.stdenv.isDarwin then
@@ -28,18 +35,6 @@ let
   neovim-unwrapped = neovim-unwrapped-base.overrideAttrs (old: {
     treesitter-parsers =
       old.treesitter-parsers // lib.mapAttrs (_: parser: parser.origGrammar) selected-treesitter-parsers;
-
-    postInstall = ''
-      ${old.postInstall or ""}
-      mkdir -p "$out/share/nvim/runtime/queries"
-    ''
-    + lib.concatStrings (
-      lib.mapAttrsToList (language: queries: ''
-        ln -s \
-          ${queries}/queries/${language} \
-          "$out/share/nvim/runtime/queries/${language}"
-      '') selected-treesitter-queries
-    );
   });
   nvim-package =
     if pkgs.stdenv.isDarwin then neovim-unwrapped else pkgs.wrapNeovim neovim-unwrapped { };
@@ -51,9 +46,11 @@ in
     pkg-config
     fd
     tree-sitter
+    haskell-language-server
     rust-analyzer
     nixd
     nixfmt
     lua-language-server
+    typescript-language-server
   ];
 }

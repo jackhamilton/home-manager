@@ -28,6 +28,7 @@
       url = "github:kurtmorris/jagex-launcher-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
   };
 
   outputs =
@@ -49,6 +50,7 @@
         ./theme/fonts.nix
         ./repos.nix
         inputs.zen-browser.homeModules.twilight
+        inputs.rex.homeManagerModules.default
       ];
       linux-pc-modules = [
         ./host-specific/linux.nix

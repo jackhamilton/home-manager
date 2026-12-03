@@ -13,12 +13,13 @@ let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin or pkgs.stdenv.isDarwin;
 in
 {
+  programs.rex.enable = true;
+
   home.packages =
     with pkgs;
     [
       imagemagick
       sesh
-      grex
       hyperfine
       pastel
       watchexec

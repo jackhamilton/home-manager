@@ -65,6 +65,7 @@
       neomutt
       networkmanager
       networkmanagerapplet
+      linuxPackages.perf
       nushell
       nwg-bar
       nwg-displays

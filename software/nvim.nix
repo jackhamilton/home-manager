@@ -25,13 +25,16 @@ let
   ];
   selected-treesitter-parsers = lib.getAttrs treesitter-languages pkgs.vimPlugins.nvim-treesitter.parsers;
 
-  neovim-unwrapped-base =
-    if pkgs.stdenv.hostPlatform.isDarwin then
-      pkgs.neovim-unwrapped.overrideAttrs (_: {
-        dontFixup = true;
-      })
-    else
-      pkgs.neovim-unwrapped;
+  neovim-unwrapped-base = pkgs.neovim-unwrapped.overrideAttrs (
+    _:
+    {
+      # Nixpkgs 26.11's Tree-sitter Markdown tests expect a node shape no longer emitted by its pinned grammar.
+      doCheck = false;
+    }
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+      dontFixup = true;
+    }
+  );
   neovim-unwrapped = neovim-unwrapped-base.overrideAttrs (old: {
     treesitter-parsers =
       old.treesitter-parsers // lib.mapAttrs (_: parser: parser.origGrammar) selected-treesitter-parsers;

@@ -39,7 +39,7 @@ in
     };
 
     waybar = graphicalService "Waybar status bar" "${pkgs.waybar}/bin/waybar";
-    hyprpolkitagent = graphicalService "Hyprland polkit authentication agent" "${pkgs.hyprpolkitagent}/bin/hyprpolkitagent";
+    hyprpolkitagent = graphicalService "Hyprland polkit authentication agent" "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent";
     wl-paste-text = graphicalService "Clipboard text watcher" "${pkgs.wl-clipboard}/bin/wl-paste --type text --watch %h/.config/clipfix.sh";
     wl-paste-image = graphicalService "Clipboard image history watcher" "${pkgs.wl-clipboard}/bin/wl-paste --type image --watch ${pkgs.cliphist}/bin/cliphist store";
   };

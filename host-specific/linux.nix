@@ -95,6 +95,7 @@
       qemu
       rofi
       ruby
+      python3
       slurp
       wlsunset
       wofi

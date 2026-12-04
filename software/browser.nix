@@ -7,35 +7,35 @@
   ...
 }:
 let
-  basePackage = inputs.zen-browser.packages.${pkgs.system}.twilight;
-
-  zenTwilight =
-    let
-      wrapped =
-        pkgs.runCommand "zen-twilight-wrapped"
-          {
-            buildInputs = [ pkgs.makeWrapper ];
-            passthru = basePackage.passthru or { };
-          }
-          ''
-            mkdir -p $out
-            cp -r ${basePackage}/* $out/
-            chmod -R +w $out
-            wrapProgram "$out/bin/zen-twilight" \
-              --prefix LD_LIBRARY_PATH : "${
-                pkgs.lib.makeLibraryPath [
-                  pkgs.ffmpeg-full
-                  # pkgs.linphonePackages.mediastreamer2
-                  pkgs.openh264
-                ]
-              }"
-          '';
-    in
-    wrapped.overrideAttrs (old: {
-      passthru = (old.passthru or { }) // {
-        override = args: zenTwilight;
-      };
-    });
+  # basePackage = inputs.zen-browser.packages.${pkgs.system}.twilight;
+  #
+  # zenTwilight =
+  #   let
+  #     wrapped =
+  #       pkgs.runCommand "zen-twilight-wrapped"
+  #         {
+  #           buildInputs = [ pkgs.makeWrapper ];
+  #           passthru = basePackage.passthru or { };
+  #         }
+  #         ''
+  #           mkdir -p $out
+  #           cp -r ${basePackage}/* $out/
+  #           chmod -R +w $out
+  #           wrapProgram "$out/bin/zen-twilight" \
+  #             --prefix LD_LIBRARY_PATH : "${
+  #               pkgs.lib.makeLibraryPath [
+  #                 pkgs.ffmpeg-full
+  #                 # pkgs.linphonePackages.mediastreamer2
+  #                 pkgs.openh264
+  #               ]
+  #             }"
+  #         '';
+  #   in
+  #   wrapped.overrideAttrs (old: {
+  #     passthru = (old.passthru or { }) // {
+  #       override = args: zenTwilight;
+  #     };
+  #   });
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin or pkgs.stdenv.isDarwin;
 in
 {
@@ -149,13 +149,14 @@ in
   };
 
   # Configure zen-browser on Linux with additional codec libraries
-  programs.zen-browser = {
-    enable = true;
-    setAsDefaultBrowser = true;
-    package = zenTwilight;
-  };
-
+  # programs.zen-browser = {
+  #   enable = true;
+  #   setAsDefaultBrowser = true;
+  #   package = zenTwilight;
+  # };
+  #
   home.sessionVariables = {
-    DEFAULT_BROWSER = "${zenTwilight}/bin/zen-twilight";
+    # DEFAULT_BROWSER = "${zenTwilight}/bin/zen-twilight";
+    DEFAULT_BROWSER = "${pkgs.librewolf}/bin/librewolf";
   };
 }

@@ -2,28 +2,28 @@
   description = "Home Manager configs";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     agenix.url = "github:ryantm/agenix";
     direnv-instant.url = "github:Mic92/direnv-instant";
-    catppuccin.url = "github:catppuccin/nix/release-26.05";
-    zen-browser = {
-      url = "github:0xc000022070/zen-browser-flake";
-      inputs = {
-        # IMPORTANT: we're using "libgbm" and is only available in unstable so ensure
-        # to have it up-to-date or simply don't specify the nixpkgs input
-        nixpkgs.follows = "nixpkgs";
-        home-manager.follows = "home-manager";
-      };
-    };
+    catppuccin.url = "github:catppuccin/nix/release-26.11";
+    # zen-browser = {
+    #   url = "github:0xc000022070/zen-browser-flake";
+    #   inputs = {
+    #     # IMPORTANT: we're using "libgbm" and is only available in unstable so ensure
+    #     # to have it up-to-date or simply don't specify the nixpkgs input
+    #     nixpkgs.follows = "nixpkgs";
+    #     home-manager.follows = "home-manager";
+    #   };
+    # };
     jagex-launcher = {
       url = "github:kurtmorris/jagex-launcher-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -49,7 +49,7 @@
         ./software/cargo-packages.nix
         ./theme/fonts.nix
         ./repos.nix
-        inputs.zen-browser.homeModules.twilight
+        # inputs.zen-browser.homeModules.twilight
         inputs.rex.homeManagerModules.default
       ];
       linux-pc-modules = [

@@ -39,7 +39,6 @@
       dua
       xclip
       nautilus
-      solarc-gtk-theme
       autotiling
       bazelisk
       bitwarden-menu
@@ -66,7 +65,6 @@
       neomutt
       networkmanager
       networkmanagerapplet
-      nitrogen
       nushell
       nwg-bar
       nwg-displays

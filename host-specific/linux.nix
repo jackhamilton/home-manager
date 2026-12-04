@@ -73,6 +73,7 @@
       gammastep
       grim
       inetutils
+      libnotify
       lutris
       lxappearance
       mangohud

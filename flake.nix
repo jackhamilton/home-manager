@@ -55,6 +55,7 @@
       linux-pc-modules = [
         ./host-specific/linux.nix
         ./host-specific/systemd.nix
+        ./theme/swaync.nix
         ./software/pc-core-software.nix
         ./theme/linux-theme.nix
         ./drivers.nix

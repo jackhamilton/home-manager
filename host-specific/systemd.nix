@@ -15,6 +15,11 @@ let
   };
 in
 {
+  xdg.configFile."systemd/user/hyprland-session.target.d/xdg-autostart.conf".text = ''
+    [Unit]
+    Wants=xdg-desktop-autostart.target
+  '';
+
   systemd.user.services = {
     waypaper-restore = {
       Unit = {

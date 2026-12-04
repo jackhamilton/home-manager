@@ -6,7 +6,7 @@
   ...
 }:
 let
-  isDarwin = pkgs.stdenv.hostPlatform.isDarwin or pkgs.stdenv.isDarwin;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 in
 {
   home.packages =
@@ -19,7 +19,7 @@ in
     ++ (with pkgs-unstable; [
       godot
     ])
-    ++ (if !isDarwin then [ pkgs.requestly ] else [] );
+    ++ (if !isDarwin then [ pkgs.requestly ] else [ ]);
 
   # nixpkgs.config.android_sdk.accept_license = true;
 }

@@ -7,7 +7,7 @@
   ...
 }:
 let
-  isDarwin = pkgs.stdenv.hostPlatform.isDarwin or pkgs.stdenv.isDarwin;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 in
 {
   home.packages =
@@ -16,17 +16,22 @@ in
       discord
     ])
     ++ (with pkgs-unstable; [ ])
-    ++ (if !isDarwin then (with pkgs; [
-      vlc
-      mpv
-      nautilus
-      thunderbird
-      calibre
-    ]) else [] );
+    ++ (
+      if !isDarwin then
+        (with pkgs; [
+          vlc
+          mpv
+          nautilus
+          thunderbird
+          calibre
+        ])
+      else
+        [ ]
+    );
 
   programs.anki = {
     enable = true;
-    sync.username = "jmhamilton@protonmail.com";
+    profiles."User 1".sync.username = "jmhamilton@protonmail.com";
     addons = [
       pkgs.ankiAddons.anki-connect
     ];

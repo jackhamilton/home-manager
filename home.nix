@@ -9,7 +9,7 @@
 }:
 
 let
-  isDarwin = pkgs.stdenv.hostPlatform.isDarwin or pkgs.stdenv.isDarwin;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 in
 {
   home.username = username;
@@ -18,43 +18,43 @@ in
 
   nixpkgs.config.allowUnfree = true;
 
-  home.packages =
-    with pkgs;
-    [
-      fish
-      eza
-      sccache
-      bat
-      curlie
-      zoxide
-      cloc
-      fzf
-      yazi
-      cowsay
-      fd
-      github-cli
-      ripgrep
-      broot
-      skim
-      wget
-      sd
-      xcp
-      lazygit
-      htop
-      #(pkgs.python313.withPackages (ps: [
-      #  ps.libtmux
-      #  ps.hidapi
-      #  ps.pip
-      #]))
-      #pkgs-unstable.tmux
-      zellij
-      nixfmt
-      fastfetch
-      watchexec
-      chezmoi
-      bash-language-server
-      pkgs.dwt1-shell-color-scripts
-    ];
+  catppuccin.autoEnable = true;
+
+  home.packages = with pkgs; [
+    fish
+    eza
+    sccache
+    bat
+    curlie
+    zoxide
+    cloc
+    fzf
+    yazi
+    cowsay
+    fd
+    github-cli
+    ripgrep
+    broot
+    skim
+    wget
+    sd
+    xcp
+    lazygit
+    htop
+    #(pkgs.python313.withPackages (ps: [
+    #  ps.libtmux
+    #  ps.hidapi
+    #  ps.pip
+    #]))
+    #pkgs-unstable.tmux
+    zellij
+    nixfmt
+    fastfetch
+    watchexec
+    chezmoi
+    bash-language-server
+    pkgs.dwt1-shell-color-scripts
+  ];
 
   programs.direnv = {
     enable = true;
@@ -62,8 +62,8 @@ in
     enableFishIntegration = false;
     nix-direnv.enable = true;
     config = {
-        global.hide_env_diff = true;
-        global.log_filter = "^$";
+      global.hide_env_diff = true;
+      global.log_filter = "^$";
     };
   };
   programs.direnv-instant.enable = true;

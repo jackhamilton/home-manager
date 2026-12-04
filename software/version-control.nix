@@ -18,7 +18,8 @@ let
     cargoHash = "sha256-O/B0rA8DkGoM8eMnnZIMOHj79v3SmqPKNAgPSIhZLpA=";
     nativeBuildInputs = [ pkgs.git ];
   };
-  mergiraf-local = if pkgs.stdenv.isDarwin then mergiraf-swift else pkgs-unstable.mergiraf;
+  mergiraf-local =
+    if pkgs.stdenv.hostPlatform.isDarwin then mergiraf-swift else pkgs-unstable.mergiraf;
 
   # TODO: Remove once jj-vcs/jj#9068 merges and lands in nixpkgs.
   # Adds `git.ignore-filters` config to fix phantom LFS diffs in `jj status`.
@@ -34,9 +35,18 @@ let
       hash = "sha256-47rtJEUqP46iLpPoiDfCKTXfDUBuOhWGBYGGrlwRyxk=";
     };
     cargoHash = "sha256-Vf5+yh/uhO3hXcOmogGATC04jJznGNxVQ0yyt75Kjg8=";
-    cargoBuildFlags = [ "--bin" "jj" ];
-    nativeBuildInputs = with pkgs; [ git openssh gnupg installShellFiles pkg-config ];
-    buildInputs = lib.optionals pkgs.stdenv.isDarwin [
+    cargoBuildFlags = [
+      "--bin"
+      "jj"
+    ];
+    nativeBuildInputs = with pkgs; [
+      git
+      openssh
+      gnupg
+      installShellFiles
+      pkg-config
+    ];
+    buildInputs = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
       pkgs.apple-sdk_15
     ];
     useNextest = true;
@@ -51,7 +61,7 @@ let
     doCheck = false;
   };
 
-  isDarwin = pkgs.stdenv.isDarwin;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   jjEmail = "jackham800@gmail.com";
   jujutsuWithGitHubIdentity = pkgs.writeShellScriptBin "jj" ''
     args=("$@")
@@ -138,14 +148,12 @@ let
   '';
 in
 {
-  home.packages =
-    with pkgs;
-    [
-      lazyjj
-      jj-fzf
-      difftastic
-      mergiraf-local
-    ];
+  home.packages = with pkgs; [
+    lazyjj
+    jj-fzf
+    difftastic
+    mergiraf-local
+  ];
 
   programs.jujutsu = {
     enable = true;
@@ -157,8 +165,17 @@ in
         email = jjEmail;
       };
       ui = {
-        diff-formatter = [ "difft" "--color=always" "$left" "$right" ];
-        diff-editor = [ "nvim" "-c" "DiffEditor $left $right $output" ];
+        diff-formatter = [
+          "difft"
+          "--color=always"
+          "$left"
+          "$right"
+        ];
+        diff-editor = [
+          "nvim"
+          "-c"
+          "DiffEditor $left $right $output"
+        ];
         merge-editor = "diffconflicts";
       };
       revset-aliases = {
@@ -181,7 +198,11 @@ in
       };
       aliases = {
         move-unpushed = [
-          "util" "exec" "--" "sh" "-c"
+          "util"
+          "exec"
+          "--"
+          "sh"
+          "-c"
           ''
             current_bookmarks=$(jj bookmark list -r @ -T 'if(!self.remote(), name ++ "\n")')
             parent_bookmarks=$(jj bookmark list -r @- -T 'if(!self.remote(), name ++ "\n")')
@@ -230,7 +251,11 @@ in
           ''
         ];
         tidy = [
-          "util" "exec" "--" "sh" "-c"
+          "util"
+          "exec"
+          "--"
+          "sh"
+          "-c"
           ''
             remote=$(jj git remote list 2>/dev/null | head -1 | awk '{print $2}' | sed -n 's|.*github\.com[:/]\(.*\)\.git|\1|p')
             # Bookmarks whose exact commit is in main
@@ -264,21 +289,34 @@ in
       };
       merge-tools.mergiraf = {
         program = "mergiraf";
-        merge-args = [ "merge" "$base" "$left" "$right" "-o" "$output" ];
+        merge-args = [
+          "merge"
+          "$base"
+          "$left"
+          "$right"
+          "-o"
+          "$output"
+        ];
         merge-tool-edits-conflict-markers = true;
       };
       merge-tools.diffconflicts = {
         program = "nvim";
         merge-args = [
-            "-c" "let g:jj_diffconflicts_marker_length=$marker_length"
-            "-c" "JJDiffConflicts!" "$output" "$base" "$left" "$right"
+          "-c"
+          "let g:jj_diffconflicts_marker_length=$marker_length"
+          "-c"
+          "JJDiffConflicts!"
+          "$output"
+          "$base"
+          "$left"
+          "$right"
         ];
         merge-tool-edits-conflict-markers = true;
       };
     };
   };
 
-  home.sessionVariables = lib.mkIf pkgs.stdenv.isDarwin {
+  home.sessionVariables = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     JJ_CONFIG = "${config.home.homeDirectory}/Library/Application Support/jj/config.toml";
   };
 
@@ -373,11 +411,11 @@ in
         };
       };
       merge = {
-          conflictStyle = "diff3";
-          mergiraf = {
-              name = "mergiraf";
-              driver = "mergiraf merge --git %O %A %B -s %S -x %X -y %Y -p %P -l %L";
-          };
+        conflictStyle = "diff3";
+        mergiraf = {
+          name = "mergiraf";
+          driver = "mergiraf merge --git %O %A %B -s %S -x %X -y %Y -p %P -l %L";
+        };
       };
       diff.external = "difft";
       # Clear the system keychain helper so GitHub HTTPS requests use the

@@ -73,7 +73,7 @@
       pamixer
       pavucontrol
       wireplumber
-      protonvpn-gui
+      proton-vpn
       qmk
       qemu
       rofi

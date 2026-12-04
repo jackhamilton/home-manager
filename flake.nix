@@ -61,6 +61,62 @@
         ./audio.nix
       ];
 
+      base-modules = [
+        ./home.nix
+        ./software/version-control.nix
+        ./software/nvim.nix
+        catppuccin.homeModules.catppuccin
+        agenix.homeManagerModules.default
+        direnv-instant.homeModules.direnv-instant
+      ];
+
+      desktop-modules = [
+        ./software/games.nix
+        ./software/development.nix
+        ./software/hacking.nix
+        ./software/media-editing.nix
+      ]
+      ++ pc-modules
+      ++ linux-pc-modules;
+
+      laptop-modules = [
+        ./software/games.nix
+        ./software/development.nix
+        ./software/hacking.nix
+        { useColemak = true; }
+      ]
+      ++ pc-modules
+      ++ linux-pc-modules;
+
+      server-modules = [ ];
+
+      mkNixosProfile =
+        {
+          username,
+          homeDirectory,
+          modules,
+          useColemak ? false,
+        }:
+        {
+          home-manager = {
+            useGlobalPkgs = false;
+            useUserPackages = true;
+            extraSpecialArgs = {
+              pkgs-unstable = import nixpkgs-unstable { system = "x86_64-linux"; };
+              inherit
+                inputs
+                username
+                homeDirectory
+                useColemak
+                ;
+            };
+            users.${username} = {
+              imports = base-modules ++ modules;
+              nixpkgs.overlays = [ rust-overlay.overlays.default ];
+            };
+          };
+        };
+
       # small helper to build a Home Manager config for a given system/identity
       mkHome =
         {
@@ -83,15 +139,7 @@
             ];
           };
           # your base module(s) + host-specific tweaks
-          modules = [
-            ./home.nix
-            ./software/version-control.nix
-            ./software/nvim.nix
-            catppuccin.homeModules.catppuccin
-            agenix.homeManagerModules.default
-            direnv-instant.homeModules.direnv-instant
-          ]
-          ++ extra-modules;
+          modules = base-modules ++ extra-modules;
 
           extraSpecialArgs = {
             inherit
@@ -105,6 +153,25 @@
         };
     in
     {
+      nixosModules = {
+        desktop = mkNixosProfile {
+          username = "jack";
+          homeDirectory = "/home/jack";
+          modules = desktop-modules;
+        };
+        laptop = mkNixosProfile {
+          username = "jack";
+          homeDirectory = "/home/jack";
+          modules = laptop-modules;
+          useColemak = true;
+        };
+        server = mkNixosProfile {
+          username = "root";
+          homeDirectory = "/root";
+          modules = server-modules;
+        };
+      };
+
       # Name each target explicitly. Pick names you’ll remember at the CLI.
       homeConfigurations = {
         "darwin" = mkHome {
@@ -124,7 +191,8 @@
           homeDirectory = "/Users/jackhamilton";
           extra-modules = [
             ./host-specific/darwin.nix
-          ] ++ pc-modules;
+          ]
+          ++ pc-modules;
         };
 
         "arch" = mkHome {
@@ -134,39 +202,29 @@
           extra-modules = [
             ./host-specific/arch.nix
           ]
-          ++ pc-modules ++ linux-pc-modules;
+          ++ pc-modules
+          ++ linux-pc-modules;
         };
 
         "nixos-laptop" = mkHome {
           system = "x86_64-linux";
           username = "jack";
           homeDirectory = "/home/jack";
-          extra-modules = [
-            ./software/games.nix
-            ./software/development.nix
-            ./software/hacking.nix
-            { useColemak = true; }
-          ]
-          ++ pc-modules ++ linux-pc-modules;
+          extra-modules = laptop-modules;
+          useColemak = true;
         };
 
         "nixos-desktop" = mkHome {
           system = "x86_64-linux";
           username = "jack";
           homeDirectory = "/home/jack";
-          extra-modules = [
-            ./software/games.nix
-            ./software/development.nix
-            ./software/hacking.nix
-            ./software/media-editing.nix
-          ]
-          ++ pc-modules ++ linux-pc-modules;
+          extra-modules = desktop-modules;
         };
 
         "server" = mkHome {
           system = "x86_64-linux";
           username = "root";
-          homeDirectory = "/root/";
+          homeDirectory = "/root";
           extra-modules = [ ];
         };
       };

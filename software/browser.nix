@@ -36,13 +36,11 @@ let
   #       override = args: zenTwilight;
   #     };
   #   });
-  isDarwin = pkgs.stdenv.hostPlatform.isDarwin or pkgs.stdenv.isDarwin;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 in
 {
   home.packages =
-    (with pkgs; [])
-    ++ (with pkgs-unstable; [ ])
-    ++ (if !isDarwin then [ pkgs.chromium ] else [] );
+    (with pkgs; [ ]) ++ (with pkgs-unstable; [ ]) ++ (if !isDarwin then [ pkgs.chromium ] else [ ]);
 
   home.file = lib.mkMerge [
     (lib.mkIf (!isDarwin) {
@@ -52,7 +50,6 @@ in
 
   targets.darwin.copyApps.enable = isDarwin;
   targets.darwin.copyApps.directory = "Applications";
-
 
   programs.librewolf = {
     enable = true;

@@ -26,7 +26,7 @@ let
   selected-treesitter-parsers = lib.getAttrs treesitter-languages pkgs.vimPlugins.nvim-treesitter.parsers;
 
   neovim-unwrapped-base =
-    if pkgs.stdenv.isDarwin then
+    if pkgs.stdenv.hostPlatform.isDarwin then
       pkgs.neovim-unwrapped.overrideAttrs (_: {
         dontFixup = true;
       })
@@ -37,7 +37,10 @@ let
       old.treesitter-parsers // lib.mapAttrs (_: parser: parser.origGrammar) selected-treesitter-parsers;
   });
   nvim-package =
-    if pkgs.stdenv.isDarwin then neovim-unwrapped else pkgs.wrapNeovim neovim-unwrapped { };
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      neovim-unwrapped
+    else
+      pkgs.wrapNeovim neovim-unwrapped { };
 in
 {
   home.packages = with pkgs; [

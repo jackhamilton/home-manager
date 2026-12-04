@@ -112,10 +112,10 @@ in
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/onetab/latest.xpi";
           installation_mode = "force_installed";
         };
-        "{119be3f3-597c-4f6a-9caf-627ee431d374}" = {
-          install_url = "https://addons.mozilla.org/firefox/downloads/latest/blue-blocker/latest.xpi";
-          installation_mode = "force_installed";
-        };
+        # "{119be3f3-597c-4f6a-9caf-627ee431d374}" = {
+        #   install_url = "https://addons.mozilla.org/firefox/downloads/latest/blue-blocker/latest.xpi";
+        #   installation_mode = "force_installed";
+        # };
         "search@kagi.com" = {
           install_url = "https://addons.mozilla.org/firefox/downloads/latest/kagi-search-for-firefox/latest.xpi";
           installation_mode = "force_installed";

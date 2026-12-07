@@ -181,20 +181,21 @@ in
       revset-aliases = {
         pr = "ancestors(@, main)";
         "active(rev)" = "(ancestors(rev) | descendants(rev)) ~ immutable()";
+        "tidy_squash_merged()" = "none()";
       };
       revsets = {
         # Keep branch tips and the fork point, letting jj elide long stretches of history.
         log =
-          "heads(trunk()..(bookmarks() | working_copies() | @))"
-          + " | bookmarks() | trunk() | fork_point(@ | trunk())"
-          + " | (bookmarks() & mine())"
+          "(heads(trunk()..(bookmarks() | (working_copies() & ~empty()) | @))"
+          + " | bookmarks() | trunk()"
           # workspaces with uncommitted changes (parked workspaces stay hidden)
           + " | (working_copies() & ~empty())"
-          # my unpushed stacks: my commits not on trunk, not under any local or remote bookmark,
-          # and not workspace-tip empties
-          + " | (mine() ~ working_copies() ~ ::trunk() ~ ::bookmarks() ~ ::remote_bookmarks())"
-          # fork points of @ and my bookmarks with trunk so divergence is visible in the graph
-          + " | roots(trunk()..(@ | (bookmarks() & mine())))-";
+          # unbookmarked mutable heads, regardless of author identity, so forgotten work stays visible
+          + " | heads(mutable() ~ ::working_copies() ~ ::trunk() ~ ::bookmarks() ~ ::remote_bookmarks())"
+          # Show branch roots outside trunk and their common fork point, including workspace and unbookmarked heads.
+          + " | roots(trunk()..(bookmarks() | (working_copies() & ~empty()) | @ | heads(mutable() ~ ::working_copies() ~ ::trunk() ~ ::bookmarks() ~ ::remote_bookmarks())))"
+          + " | fork_point(trunk() | (bookmarks() | (working_copies() & ~empty()) | @ | heads(mutable() ~ ::working_copies() ~ ::trunk() ~ ::bookmarks() ~ ::remote_bookmarks()))))"
+          + " ~ (tidy_squash_merged() ~ (@ | bookmarks() | (working_copies() & ~empty()) | ::trunk()))";
       };
       aliases = {
         move-unpushed = [
@@ -257,30 +258,104 @@ in
           "sh"
           "-c"
           ''
-            remote=$(jj git remote list 2>/dev/null | head -1 | awk '{print $2}' | sed -n 's|.*github\.com[:/]\(.*\)\.git|\1|p')
-            # Bookmarks whose exact commit is in main
-            merged=$(jj bookmark list -r '::main' -T 'if(!self.remote() && name != "main", name ++ "\n")' 2>/dev/null)
-            # Bookmarks that are locally deleted
-            deleted=$(jj bookmark list -T 'if(!self.remote() && !self.present() && name != "main", name ++ "\n")' 2>/dev/null)
-            # Bookmarks whose PR was squash-merged on GitHub (remote still exists but branch was merged)
-            squashed=""
-            if [ -n "$remote" ]; then
-              for b in $(jj bookmark list -T 'if(!self.remote() && name != "main", name ++ "\n")' 2>/dev/null); do
-                pr_state=$(gh pr list --repo "$remote" --state merged --head "$b" --json number --jq 'length' 2>/dev/null)
-                if [ "$pr_state" != "" ] && [ "$pr_state" -gt 0 ] 2>/dev/null; then
-                  squashed=$(printf '%s\n%s' "$squashed" "$b")
+            remote=""
+            trunk_remotes=$(jj log -r 'trunk()' --no-graph -T 'remote_bookmarks.map(|bookmark| bookmark.remote()).join("\n")' 2>/dev/null || true)
+            for candidate in $trunk_remotes; do
+              if [ "$candidate" = "git" ]; then
+                continue
+              fi
+              remote_url=$(jj git remote list 2>/dev/null | awk -v remote="$candidate" '$1 == remote { print $2; exit }')
+              candidate_repo=$(printf '%s\n' "$remote_url" | sed -nE 's|.*github\.com[:/]([^/]+/[^/]+)/?$|\1|p' | sed -E 's/\.git$//')
+              if [ -z "$candidate_repo" ]; then
+                continue
+              fi
+              if [ -n "$remote" ] && [ "$remote" != "$candidate_repo" ]; then
+                echo "Multiple GitHub repositories track trunk; squash-merge log cleanup skipped."
+                exit 0
+              fi
+              remote=$candidate_repo
+            done
+
+            # A local trunk may not have a remote bookmark. In that case, use an explicit push remote.
+            remote_url=""
+            push_remote=$(jj config get git.push 2>/dev/null || true)
+            if [ -z "$remote" ] && [ -n "$push_remote" ]; then
+              remote_url=$(jj git remote list 2>/dev/null | awk -v remote="$push_remote" '$1 == remote { print $2; exit }')
+              remote=$(printf '%s\n' "$remote_url" | sed -nE 's|.*github\.com[:/]([^/]+/[^/]+)/?$|\1|p' | sed -E 's/\.git$//')
+            fi
+            if [ -z "$remote" ]; then
+              echo "No unambiguous GitHub remote for trunk; squash-merge log cleanup skipped."
+              exit 0
+            fi
+
+            base_branches=$(jj log -r 'trunk()' --no-graph -T 'remote_bookmarks.map(|bookmark| bookmark.name()).join("\n")' 2>/dev/null | sort -u)
+            branch_count=$(printf '%s\n' "$base_branches" | awk 'NF { count++ } END { print count + 0 }')
+            if [ "$branch_count" -gt 1 ]; then
+              echo "Multiple branch names point to trunk; squash-merge log cleanup skipped."
+              exit 0
+            fi
+            base_branch=$(printf '%s\n' "$base_branches" | sed -n '1p')
+            if [ -z "$base_branch" ]; then
+              base_branch=$(gh api "repos/$remote" --jq '.default_branch') || {
+                echo "Could not identify the GitHub base branch; no revisions were hidden." >&2
+                exit 1
+              }
+            fi
+            merged_prs=$(gh api -X GET --paginate --jq '.[] | select(.merged_at != null) | "\(.number):\(.merge_commit_sha // "null")"' "repos/$remote/pulls" -f state=closed -f "base=$base_branch" -F per_page=100) || {
+              echo "Could not list merged pull requests; no revisions were hidden." >&2
+              exit 1
+            }
+
+            candidates=$(jj log -r 'tidy_squash_merged()' --no-graph -T 'commit_id ++ "\n"' 2>/dev/null || true)
+            for row in $merged_prs; do
+              pr=''${row%%:*}
+              merge_sha=''${row#*:}
+              if [ -z "$merge_sha" ] || [ "$merge_sha" = "null" ]; then
+                continue
+              fi
+              local_merge=$(jj log -r "commit_id($merge_sha)" --no-graph -T 'commit_id' 2>/dev/null || true)
+              if [ -z "$local_merge" ]; then
+                continue
+              fi
+              pr_commits=$(gh api "repos/$remote/pulls/$pr/commits" --paginate --jq '.[].sha' 2>/dev/null) || {
+                echo "Could not read commits for merged pull request #$pr; no revisions were hidden." >&2
+                exit 1
+              }
+              pr_revs=""
+              for commit in $pr_commits; do
+                pr_revs="''${pr_revs:+$pr_revs | }present(commit_id($commit))"
+              done
+              if [ -z "$pr_revs" ]; then
+                continue
+              fi
+              local_pr_commits=$(jj log -r "$pr_revs" --no-graph -T 'commit_id ++ "\n"') || exit $?
+              preserved=$(jj log -r "($pr_revs) & ::commit_id($merge_sha)" --no-graph -T 'commit_id ++ "\n"') || exit $?
+              for commit in $local_pr_commits; do
+                if printf '%s\n' "$preserved" | grep -Fxq "$commit"; then
+                  continue
                 fi
+                candidates=$(printf '%s\n%s' "$candidates" "$commit")
+              done
+            done
+
+            candidate_revs=""
+            for commit in $(printf '%s\n' "$candidates" | sort -u | sed '/^$/d'); do
+              candidate_revs="''${candidate_revs:+$candidate_revs | }present(commit_id($commit))"
+            done
+
+            merged_revs=""
+            if [ -n "$candidate_revs" ]; then
+              merged_commits=$(jj log -r "($candidate_revs) ~ (@ | bookmarks() | (working_copies() & ~empty()) | ::trunk())" --no-graph -T 'commit_id ++ "\n"') || exit $?
+              for commit in $merged_commits; do
+                merged_revs="''${merged_revs:+$merged_revs | }present(commit_id($commit))"
               done
             fi
-            all=$(printf '%s\n%s\n%s' "$merged" "$deleted" "$squashed" | sort -u | sed '/^$/d')
-            if [ -z "$all" ]; then
-              echo "No stale bookmarks to clean up."
-            else
-              echo "$all" | while read -r b; do
-                jj bookmark forget "$b" 2>&1
-              done
+
+            if [ -z "$merged_revs" ]; then
+              merged_revs="none()"
             fi
-            jj abandon 'mine() ~ ::(main | bookmarks() | remote_bookmarks() | working_copies())' 2>&1
+            jj config set --repo 'revset-aliases."tidy_squash_merged()"' "'$merged_revs'" || exit $?
+            echo "Updated the repo-local log filter for merged PR revisions. Commits and bookmarks were preserved."
           ''
         ];
       };

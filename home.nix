@@ -80,6 +80,50 @@ in
       default_shell = "${pkgs.fish}/bin/fish";
       env.fish_trace = "";
     };
+    extraConfig = ''
+      keybinds {
+          normal {
+              bind "Alt Left" { MoveFocus "Left"; }
+              bind "Alt Down" { MoveFocus "Down"; }
+              bind "Alt Up" { MoveFocus "Up"; }
+              bind "Alt Right" { MoveFocus "Right"; }
+              bind "Alt Shift Left" { MovePane "Left"; }
+              bind "Alt Shift Down" { MovePane "Down"; }
+              bind "Alt Shift Up" { MovePane "Up"; }
+              bind "Alt Shift Right" { MovePane "Right"; }
+              bind "Alt Tab" { GoToNextTab; }
+              bind "Alt Shift Tab" { GoToPreviousTab; }
+              bind "Alt 1" { GoToTab 1; }
+              bind "Alt 2" { GoToTab 2; }
+              bind "Alt 3" { GoToTab 3; }
+              bind "Alt 4" { GoToTab 4; }
+              bind "Alt 5" { GoToTab 5; }
+              bind "Alt 6" { GoToTab 6; }
+              bind "Alt 7" { GoToTab 7; }
+              bind "Alt 8" { GoToTab 8; }
+              bind "Alt 9" { GoToTab 9; }
+              bind "Alt 0" { GoToTab 10; }
+              bind "Alt f" { ToggleFocusFullscreen; }
+              bind "Alt w" { SwitchToMode "Pane"; }
+              bind "Alt r" { SwitchToMode "Resize"; }
+          }
+          pane {
+              bind "Left" { NewPane "Left"; SwitchToMode "Normal"; }
+              bind "Down" { NewPane "Down"; SwitchToMode "Normal"; }
+              bind "Up" { NewPane "Up"; SwitchToMode "Normal"; }
+              bind "Right" { NewPane "Right"; SwitchToMode "Normal"; }
+              bind "Enter" { NewPane; SwitchToMode "Normal"; }
+              bind "t" { BreakPane; SwitchToMode "Normal"; }
+          }
+          resize {
+              bind "h" { Resize "Increase Left"; }
+              bind "j" { Resize "Increase Down"; }
+              bind "k" { Resize "Increase Up"; }
+              bind "l" { Resize "Increase Right"; }
+              bind "Enter" "Esc" { SwitchToMode "Normal"; }
+          }
+      }
+    '';
   };
 
   programs.home-manager.enable = true;

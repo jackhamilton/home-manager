@@ -186,7 +186,7 @@ in
         # Keep branch tips and the fork point, letting jj elide long stretches of history.
         log =
           "heads(trunk()..(bookmarks() | working_copies() | @))"
-          + " | trunk() | fork_point(@ | trunk())"
+          + " | bookmarks() | trunk() | fork_point(@ | trunk())"
           + " | (bookmarks() & mine())"
           # workspaces with uncommitted changes (parked workspaces stay hidden)
           + " | (working_copies() & ~empty())"

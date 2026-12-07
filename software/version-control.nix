@@ -183,10 +183,10 @@ in
         "active(rev)" = "(ancestors(rev) | descendants(rev)) ~ immutable()";
       };
       revsets = {
-        # Full connected segment between the current workspace and trunk.
-        # This keeps jj from inserting elided nodes inside the active stack.
+        # Keep branch tips and the fork point, letting jj elide long stretches of history.
         log =
-          "connected(@ | trunk() | fork_point(@ | trunk()))"
+          "heads(trunk()..(bookmarks() | working_copies() | @))"
+          + " | trunk() | fork_point(@ | trunk())"
           + " | (bookmarks() & mine())"
           # workspaces with uncommitted changes (parked workspaces stay hidden)
           + " | (working_copies() & ~empty())"
@@ -314,10 +314,6 @@ in
         merge-tool-edits-conflict-markers = true;
       };
     };
-  };
-
-  home.sessionVariables = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-    JJ_CONFIG = "${config.home.homeDirectory}/Library/Application Support/jj/config.toml";
   };
 
   programs.git = {

@@ -81,16 +81,12 @@ in
       env.fish_trace = "";
     };
     extraConfig = ''
-      keybinds {
+      keybinds preset="default" primary="Alt" secondary="Alt Shift" {
           normal {
               bind "Alt Left" { MoveFocus "Left"; }
               bind "Alt Down" { MoveFocus "Down"; }
               bind "Alt Up" { MoveFocus "Up"; }
               bind "Alt Right" { MoveFocus "Right"; }
-              bind "Alt Shift Left" { MovePane "Left"; }
-              bind "Alt Shift Down" { MovePane "Down"; }
-              bind "Alt Shift Up" { MovePane "Up"; }
-              bind "Alt Shift Right" { MovePane "Right"; }
               bind "Alt Tab" { GoToNextTab; }
               bind "Alt Shift Tab" { GoToPreviousTab; }
               bind "Alt 1" { GoToTab 1; }
@@ -114,6 +110,38 @@ in
               bind "Right" { NewPane "Right"; SwitchToMode "Normal"; }
               bind "Enter" { NewPane; SwitchToMode "Normal"; }
               bind "t" { BreakPane; SwitchToMode "Normal"; }
+          }
+          scroll {
+              unbind "Ctrl c";
+              unbind "Ctrl f";
+              unbind "Ctrl b";
+              bind "Alt c" { ScrollToBottom; SwitchToMode "Normal"; }
+              bind "Alt f" { PageScrollDown; }
+              bind "Alt Shift b" { PageScrollUp; }
+          }
+          search {
+              unbind "Ctrl c";
+              unbind "Ctrl f";
+              unbind "Ctrl b";
+              bind "Alt c" { ScrollToBottom; SwitchToMode "Normal"; }
+              bind "Alt f" { PageScrollDown; }
+              bind "Alt Shift b" { PageScrollUp; }
+          }
+          entersearch {
+              unbind "Ctrl c";
+              bind "Alt c" { SwitchToMode "Scroll"; }
+          }
+          renametab {
+              unbind "Ctrl c";
+              bind "Alt c" { SwitchToMode "Normal"; }
+          }
+          renamepane {
+              unbind "Ctrl c";
+              bind "Alt c" { SwitchToMode "Normal"; }
+          }
+          renamesession {
+              unbind "Ctrl c";
+              bind "Alt c" { SwitchToMode "Normal"; }
           }
           resize {
               bind "h" { Resize "Increase Left"; }

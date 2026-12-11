@@ -9,8 +9,8 @@
 {
   home.packages =
     (with pkgs; [
-      kicad
-      davinci-resolve
+      # kicad
+      # davinci-resolve
       krita
       inkscape
       obs-studio

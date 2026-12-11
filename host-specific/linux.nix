@@ -68,6 +68,7 @@
       evince
       file-roller
       flameshot
+      baobab
       fuzzel
       gamescope
       gammastep

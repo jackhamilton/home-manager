@@ -40,6 +40,7 @@ in {
     };
 
     home.packages = (with pkgs; [
+        aerospace
         wezterm
         swiftassist-rs
     ]) ++ (with pkgs-unstable; [

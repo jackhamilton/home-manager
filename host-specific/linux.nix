@@ -47,6 +47,18 @@
     QT_QPA_PLATFORMTHEME = "qt6ct";
   };
 
+  # hack, associates bitwarden with discord's webauthn discovery
+  home.file.".config/discord/NativeMessagingHosts/com.8bit.bitwarden.json".text =
+    builtins.toJSON {
+      name = "com.8bit.bitwarden";
+      description = "Bitwarden desktop <-> browser bridge";
+      path = "${pkgs.bitwarden-desktop}/libexec/desktop_proxy";
+      type = "stdio";
+      allowed_origins = [
+        "chrome-extension://nngceckbapebfimnlniiiahkandclblb/"
+      ];
+    };
+
   home.packages =
     (with pkgs; [
       pkgs.kdePackages.kdeconnect-kde
@@ -58,6 +70,7 @@
       bazelisk
       bitwarden-menu
       bitwarden-cli
+      bitwarden-desktop
       cifs-utils
       samba4Full
       cliphist

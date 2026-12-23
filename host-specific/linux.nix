@@ -67,7 +67,6 @@
       xclip
       nautilus
       autotiling
-      bazelisk
       bitwarden-menu
       bitwarden-cli
       bitwarden-desktop

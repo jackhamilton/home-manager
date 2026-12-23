@@ -14,6 +14,9 @@ let
     "lua"
     "nix"
     "rust"
+    "elm"
+    "html"
+    "css"
     "swift"
     "tsx"
     "typescript"
@@ -22,10 +25,26 @@ let
     "vim"
     "vimdoc"
     "markdown"
+    "markdown_inline"
   ];
-  selected-treesitter-parsers = lib.getAttrs treesitter-languages pkgs.vimPlugins.nvim-treesitter.parsers;
+  treesitter = pkgs.vimPlugins.nvim-treesitter.withPlugins (
+    parsers: map (language: parsers.${language}) treesitter-languages
+  );
+  pluginEntry = plugin: {
+    key = plugin.outPath;
+    inherit plugin;
+  };
+  treesitter-runtime = pkgs.symlinkJoin {
+    name = "nvim-treesitter-runtime";
+    paths = map (entry: entry.plugin) (
+      builtins.genericClosure {
+        startSet = [ (pluginEntry treesitter) ];
+        operator = entry: map pluginEntry (entry.plugin.dependencies or [ ]);
+      }
+    );
+  };
 
-  neovim-unwrapped-base = pkgs.neovim-unwrapped.overrideAttrs (
+  neovim-unwrapped = pkgs.neovim-unwrapped.overrideAttrs (
     _:
     {
       # Nixpkgs 26.11's Tree-sitter Markdown tests expect a node shape no longer emitted by its pinned grammar.
@@ -35,15 +54,23 @@ let
       dontFixup = true;
     }
   );
-  neovim-unwrapped = neovim-unwrapped-base.overrideAttrs (old: {
-    treesitter-parsers =
-      old.treesitter-parsers // lib.mapAttrs (_: parser: parser.origGrammar) selected-treesitter-parsers;
-  });
+  treesitter-wrapper-args = [
+    "--set"
+    "NVIM_TREESITTER_RUNTIME"
+    "${treesitter-runtime}"
+  ];
   nvim-package =
     if pkgs.stdenv.hostPlatform.isDarwin then
-      neovim-unwrapped
+      pkgs.symlinkJoin {
+        name = "neovim-${neovim-unwrapped.version}";
+        paths = [ neovim-unwrapped ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram "$out/bin/nvim" ${lib.escapeShellArgs treesitter-wrapper-args}
+        '';
+      }
     else
-      pkgs.wrapNeovim neovim-unwrapped { };
+      pkgs.wrapNeovim neovim-unwrapped { wrapperArgs = treesitter-wrapper-args; };
 in
 {
   home.packages = with pkgs; [
